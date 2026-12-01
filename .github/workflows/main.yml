@@ -1,7 +1,7 @@
 name: Nova build
 on:
   push:
-    branches: [nova]
+    branches: [Neutrino_r05]
 
 jobs:
   build:

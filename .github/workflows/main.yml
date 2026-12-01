@@ -5,23 +5,29 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
       - name: deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison flex clang lld llvm libssl-dev \
-            libelf-dev build-essential zip cpio binutils git zstd lz4 \
-            device-tree-compiler gcc-aarch64-linux-gnu
+          sudo apt-get install -y bc bison flex clang-15 lld-15 llvm-15 \
+            libssl-dev libelf-dev build-essential zip cpio binutils git \
+            zstd lz4 device-tree-compiler gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
 
       - name: build
         run: |
-          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 \
+          make O=out ARCH=arm64 \
+            CC=clang-15 LD=ld.lld-15 AR=llvm-ar-15 NM=llvm-nm-15 \
+            OBJCOPY=llvm-objcopy-15 OBJDUMP=llvm-objdump-15 STRIP=llvm-strip-15 \
+            CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_COMPAT=arm-linux-gnueabi- \
             -Wno-error=unused-function spes-perf_defconfig
-          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 \
+          make O=out ARCH=arm64 \
+            CC=clang-15 LD=ld.lld-15 AR=llvm-ar-15 NM=llvm-nm-15 \
+            OBJCOPY=llvm-objcopy-15 OBJDUMP=llvm-objdump-15 STRIP=llvm-strip-15 \
+            CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_COMPAT=arm-linux-gnueabi- \
             -Wno-error=unused-function KBUILD_BUILD_USER=Nova:3 \
             KBUILD_BUILD_HOST=kernelinator -j$(nproc)

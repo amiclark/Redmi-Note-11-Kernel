@@ -15,6 +15,9 @@ jobs:
           sudo apt-get install -y bc bison flex clang-15 lld-15 llvm-15 \
             libssl-dev libelf-dev build-essential zip cpio binutils git \
             zstd lz4 device-tree-compiler gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
+          for t in clang ld.lld llvm-ar llvm-nm llvm-objcopy llvm-strip; do
+            sudo ln -sf /usr/bin/$t-15 /usr/local/bin/$t
+          done
 
       - name: build
         run: |

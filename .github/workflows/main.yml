@@ -27,6 +27,9 @@ jobs:
             CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_COMPAT=arm-linux-gnueabi- \
             -Wno-error=unused-function spes-perf_defconfig
+          echo "== KSU config check =="
+          grep "^CONFIG_KSU" out/.config || true
+          grep -q "^CONFIG_KSU=y" out/.config || { echo "::error::CONFIG_KSU=y missing — KSU silently dropped!"; exit 1; }
           make O=out ARCH=arm64 \
             CC=clang-15 LD=ld.lld-15 AR=llvm-ar-15 NM=llvm-nm-15 \
             OBJCOPY=llvm-objcopy-15 OBJDUMP=llvm-objdump-15 STRIP=llvm-strip-15 \

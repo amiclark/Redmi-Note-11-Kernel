@@ -1,6 +1,7 @@
 #ifndef __KSU_H_SEPOLICY
 #define __KSU_H_SEPOLICY
 
+#include <linux/version.h>
 #include "ss/policydb.h"
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0)

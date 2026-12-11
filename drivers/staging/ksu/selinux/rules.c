@@ -4,6 +4,10 @@
 #include <linux/version.h>
 #include "include/klog.h"
 #include "include/ksu.h"
+#include "include/uapi/selinux.h"
+#include "include/uapi/supercall.h"
+
+extern void ksu_add_shit_to_list(u32 cmd, const char *args[]);
 #include "avc_ss.h"
 #include "objsec.h"
 #include "ss/services.h"
@@ -289,7 +293,7 @@ static int sepol_require_not_all(const char *value, const char *name)
 	return -EINVAL;
 }
 
-static int sepol_expected_argc(u32 cmd)
+int sepol_expected_argc(u32 cmd)
 {
 	switch (cmd) {
 	case KSU_SEPOLICY_CMD_NORMAL_PERM:

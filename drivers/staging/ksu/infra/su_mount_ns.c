@@ -13,17 +13,22 @@
 #include <linux/syscalls.h>
 #include <linux/task_work.h>
 #include <linux/version.h>
+#if __has_include(<uapi/linux/mount.h>)
 #include <uapi/linux/mount.h>
+#endif
 
 #include "arch.h"
 #include "klog.h" // IWYU pragma: keep
 #include "ksu.h"
 #include "infra/su_mount_ns.h"
+#include "infra/symbol_resolver.h"
 #include "util.h"
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 9, 0)
 extern int path_mount(const char *dev_name, struct path *path,
                       const char *type_page, unsigned long flags,
                       void *data_page);
+#endif
 
 // global mode , need CAP_SYS_ADMIN and CAP_SYS_CHROOT to perform setns
 static void ksu_mnt_ns_global(void)
@@ -128,7 +133,24 @@ static void ksu_mnt_ns_individual(void)
     // make root mount private
     struct path root_path;
     get_fs_root(current->fs, &root_path);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 9, 0)
     int pm_ret = path_mount(NULL, &root_path, NULL, MS_PRIVATE | MS_REC, NULL);
+#else
+    // pre-5.9: no path_mount. do_change_type (static in fs/namespace.c) is the
+    // propagation-change primitive path_mount ends up calling — same signature
+    // semantics, handles MS_REC internally. Resolve it via kallsyms.
+    static int (*do_change_type_p)(struct path *, int) = NULL;
+    if (!do_change_type_p) {
+        unsigned long addr = find_kernel_symbol_exact("do_change_type");
+        if (!addr) {
+            path_put(&root_path);
+            pr_err("failed to resolve do_change_type; root stays shared\n");
+            return;
+        }
+        do_change_type_p = (int (*)(struct path *, int))addr;
+    }
+    int pm_ret = do_change_type_p(&root_path, MS_PRIVATE | MS_REC);
+#endif
     path_put(&root_path);
 
     if (pm_ret < 0) {

@@ -36,7 +36,7 @@ jobs:
             CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_COMPAT=arm-linux-gnueabi- \
             -Wno-error=unused-function KBUILD_BUILD_USER=Nova:3 \
-            KBUILD_BUILD_HOST=kernelinator -j$(nproc)
+            KBUILD_BUILD_HOST=kernelinator -k -j$(nproc)
 
       - name: pack
         run: |

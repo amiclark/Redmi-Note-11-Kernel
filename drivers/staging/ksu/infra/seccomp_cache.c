@@ -8,6 +8,27 @@
 #include "klog.h" // IWYU pragma: keep
 #include "infra/seccomp_cache.h"
 
+/*
+ * The seccomp action cache (struct action_cache embedded in the
+ * kernel-private struct seccomp_filter, together with the SECCOMP_ARCH_*
+ * macros in uapi/linux/seccomp.h) only exists since ~5.7. Older kernels
+ * have no cache field in the filter — writing through this struct layout
+ * would corrupt it. Fall back to no-ops: pre-cache kernels evaluate the BPF
+ * filter per syscall, and the manager handshake works without pre-allowing
+ * __NR_reboot (the v3.3.0-era fork ran fine on 4.19 without any of this).
+ */
+#ifndef SECCOMP_ARCH_NATIVE_NR
+
+void ksu_seccomp_clear_cache(struct seccomp_filter *filter, int nr)
+{
+}
+
+void ksu_seccomp_allow_cache(struct seccomp_filter *filter, int nr)
+{
+}
+
+#else
+
 struct action_cache {
 	DECLARE_BITMAP(allow_native, SECCOMP_ARCH_NATIVE_NR);
 #ifdef SECCOMP_ARCH_COMPAT
@@ -63,3 +84,5 @@ void ksu_seccomp_allow_cache(struct seccomp_filter *filter, int nr)
     }
 #endif
 }
+
+#endif /* SECCOMP_ARCH_NATIVE_NR */
